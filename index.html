@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Tương Tác - Hóa Học</title>
+    <style>
+        /* CSS Reset cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* I.A. Tiêu đề và Giáo viên */
+        .header-title {
+            background-color: #28a745; /* Nền xanh lá */
+            color: #ffff00; /* Chữ màu vàng */
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 3px solid #1e7e34;
+            border-radius: 8px;
+            /* Hiệu ứng 3D nổi rõ ràng */
+            box-shadow: 4px 4px 0px #145523, 6px 6px 15px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
+
+        .teacher-name {
+            color: #007bff; /* Chữ xanh dương */
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        /* I.B. Dòng 3 - Bảng điều khiển */
+        .controls-top {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ced4da;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-login { background-color: #6c757d; }
+        .btn-start { background-color: #28a745; }
+        .btn-submit { background-color: #dc3545; }
+        .btn-reset { background-color: #ffc107; color: #000; }
+        .btn-show { background-color: #17a2b8; }
+
+        .score-box {
+            display: inline-block;
+            min-width: 50px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            background: #fff;
+            border: 2px solid #dc3545;
+            color: #dc3545;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .timer-box {
+            font-size: 18px;
+            font-weight: bold;
+            color: #dc3545;
+            background: #fff;
+            padding: 5px 10px;
+            border: 2px solid #dc3545;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Không gian hiện câu hỏi (có thanh cuộn) */
+        .quiz-area {
+            max-height: 500px; /* Giới hạn chiều cao */
+            overflow-y: auto; /* Thanh cuộn dọc */
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #fafafa;
+            margin-bottom: 20px;
+            display: none; /* Ẩn đi cho đến khi bấm Làm bài */
+        }
+
+        .question-block {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .question-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .options {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 8px;
+        }
+
+        .option-item label {
+            cursor: pointer;
+            display: inline-block;
+            padding-left: 5px;
+        }
+
+        /* Style cho đáp án khi bấm Hiện đáp án */
+        .correct { color: #28a745; font-weight: bold; }
+        .incorrect { color: #dc3545; text-decoration: line-through; }
+
+        /* Dòng cuối cùng */
+        .controls-bottom {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            display: none; /* Ẩn đi cho đến khi bấm Làm bài */
+        }
+
+        /* Responsive cơ bản */
+        @media (max-width: 768px) {
+            .controls-top { flex-direction: column; align-items: stretch; }
+            .input-group, .btn { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Dòng 1 -->
+    <div class="header-title">
+        Bài Kiểm Tra Tương Tác – TÍNH CHẤT HÓA HỌC CỦA CARBOXYLIC ACID – Lớp 11 ___
+    </div>
+
+    <!-- Dòng 2 -->
+    <div class="teacher-name">
+        GV : Hồ Thị Duyên
+    </div>
+
+    <!-- Dòng 3 -->
+    <div class="controls-top">
+        <div class="input-group">
+            Họ và tên: <input type="text" id="txtHoTen" placeholder="Nhập họ và tên...">
+        </div>
+        <div class="input-group">
+            Lớp: <input type="text" id="txtLop" placeholder="VD: 11A1" style="width: 80px;">
+        </div>
+        <button class="btn btn-login" id="btnLogin" onclick="dangNhap()">Đăng nhập</button>
+        <button class="btn btn-start" id="btnStart" onclick="lamBai()" disabled>Làm bài</button>
+        
+        <div class="input-group">
+            Điểm tổng: <span class="score-box" id="lblDiem"></span>
+        </div>
+        
+        <div class="input-group">
+            Đồng hồ đếm ngược: <span class="timer-box" id="lblTimer">07:00</span>
+        </div>
+    </div>
+
+    <!-- Không gian hiện câu hỏi -->
+    <div class="quiz-area" id="quizArea">
+        <form id="quizForm">
+            <!-- Nội dung câu hỏi sẽ được sinh ra bằng JavaScript ở đây -->
+        </form>
+    </div>
+
+    <!-- Dòng cuối cùng -->
+    <div class="controls-bottom" id="controlsBottom">
+        <button class="btn btn-submit" id="btnSubmit" onclick="nopBai()">Nộp bài</button>
+        <button class="btn btn-reset" id="btnReset" onclick="lamLaiBai()">Làm lại bài</button>
+        <button class="btn btn-show" id="btnShow" onclick="hienDapAn()">Hiện đáp án</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // CẤU HÌNH LIÊN KẾT GOOGLE APPS SCRIPT
+    // BẮT BUỘC DÁN LINK WEB APP CỦA BẠN VÀO ĐÂY
+    // ==========================================
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyUcktbsKAbT1cM0LKikXAPdaeGwj1xJxNMXtfVBvC_NNlVRQC_bReQEskN90UNNMIJ/exec";
+
+    // ==========================================
+    // NGÂN HÀNG CÂU HỎI
+    // ==========================================
+    const nganHangCauHoi = [
+        {
+            cauHoi: "Nguyên nhân tính acid của carboxylic acid mạnh hơn tính acid của phenol là do?",
+            dapAn: [
+                "A. Nhóm carbonyl (>C=O) trong nhóm carboxyl có hiệu ứng hút electron mạnh, làm liên kết O-H phân cực hơn.",
+                "B. Gốc hydrocarbon trong acid có khả năng đẩy electron mạnh hơn vòng benzene.",
+                "C. Phân tử carboxylic acid có khối lượng phân tử lớn hơn phenol.",
+                "D. Phenol không có khả năng tạo liên kết hydrogen với nước như carboxylic acid."
+            ],
+            dapAnDung: 0 // Vị trí mảng (0 tương ứng A)
+        },
+        {
+            cauHoi: "Tính chất hóa học chung đặc trưng nhất của carboxylic acid là?",
+            dapAn: [
+                "A. Tính khử mạnh.",
+                "B. Tính base mạnh.",
+                "C. Phản ứng cộng vào nhóm carbonyl.",
+                "D. Tính acid yếu."
+            ],
+            dapAnDung: 3 // D
+        },
+        {
+            cauHoi: "Hợp chất hữu cơ nào sau đây làm đổi màu quỳ tím sang hồng?",
+            dapAn: [
+                "A. CH<sub>3</sub>-OH.",
+                "B. C<sub>2</sub>H<sub>5</sub>-CHO.",
+                "C. H-COOH.",
+                "D. HCOOCH<sub>3</sub>."
+            ],
+            dapAnDung: 2 // C
+        },
+        {
+            cauHoi: "Kim loại nào sau đây không phản ứng được với dung dịch acetic acid?",
+            dapAn: [
+                "A. Magnesium (Mg).",
+                "B. Zinc (Zn).",
+                "C. Iron (Fe).",
+                "D. Copper (Cu)."
+            ],
+            dapAnDung: 3 // D
+        },
+        {
+            cauHoi: "Carboxylic acid tác dụng với kim loại nào sau đây giải phóng khí hydrogen?",
+            dapAn: [
+                "A. Ag",
+                "B. Hg",
+                "C. Zn",
+                "D. Cu"
+            ],
+            dapAnDung: 2 // C
+        },
+        {
+            cauHoi: "CH<sub>3</sub>COOH phản ứng được với dãy các chất nào sau đây?",
+            dapAn: [
+                "A. Na, MgO, HCl, KOH.",
+                "B. Cu, CuO, NaOH, CaCO<sub>3</sub>",
+                "C. Zn, CuO, KOH, Na<sub>2</sub>CO<sub>3</sub>",
+                "D. Ag, MgO, NaOH, CaCO<sub>3</sub>"
+            ],
+            dapAnDung: 2 // C
+        },
+        {
+            cauHoi: "Carboxylic acid nào sau đây có tính chất hóa học đặc biệt: vừa có tính acid, vừa có khả năng tham gia phản ứng tráng bạc (tác dụng với thuốc thử Tollens)?",
+            dapAn: [
+                "A. Formic acid (HCOOH).",
+                "B. Acetic acid (CH<sub>3</sub>COOH).",
+                "C. Propionic acid (C<sub>2</sub>H<sub>5</sub>COOH).",
+                "D. Stearic acid (C<sub>17</sub>H<sub>35</sub>COOH)."
+            ],
+            dapAnDung: 0 // A
+        },
+        {
+            cauHoi: "Hiện tượng xảy ra khi cho dung dịch acetic acid vào ống nghiệm chứa một ít bột calcium carbonate (CaCO<sub>3</sub>) là gì?",
+            dapAn: [
+                "A. Bột CaCO<sub>3</sub> tan dần và có bọt khí không màu thoát ra.",
+                "B. Xuất hiện kết tủa trắng và dung dịch chuyển màu xanh.",
+                "C. Không có hiện tượng gì xảy ra.",
+                "D. Bột CaCO<sub>3</sub> tan dần và có khí màu nâu đỏ thoát ra."
+            ],
+            dapAnDung: 0 // A
+        }
+    ];
+
+    // Biến toàn cục
+    let thoiGianConLai = 420; // 420 giây
+    let timerInterval = null;
+    let hasSubmitted = false;
+    let isReviewMode = false;
+
+    // Sinh HTML cho câu hỏi
+    function khoiTaoGiaoDienCauHoi() {
+        const form = document.getElementById("quizForm");
+        let html = "";
+        
+        nganHangCauHoi.forEach((cau, index) => {
+            html += `<div class="question-block" id="question-${index}">`;
+            html += `<div class="question-title">Câu ${index + 1}. ${cau.cauHoi}</div>`;
+            html += `<ul class="options">`;
+            
+            cau.dapAn.forEach((da, idx) => {
+                html += `
+                    <li class="option-item">
+                        <label id="label-q${index}-o${idx}">
+                            <input type="radio" name="q${index}" value="${idx}">
+                            ${da}
+                        </label>
+                    </li>
+                `;
+            });
+            
+            html += `</ul></div>`;
+        });
+        
+        form.innerHTML = html;
+    }
+
+    // Định dạng thời gian MM:SS
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    // Chức năng Đăng nhập
+    function dangNhap() {
+        const hoTen = document.getElementById("txtHoTen").value.trim();
+        const lop = document.getElementById("txtLop").value.trim();
+
+        if (hoTen === "" || lop === "") {
+            alert("Vui lòng điền đủ ô Họ và tên và Lớp để đăng nhập!");
+            return;
+        }
+
+        // Khóa input, mở nút Làm bài
+        document.getElementById("txtHoTen").disabled = true;
+        document.getElementById("txtLop").disabled = true;
+        document.getElementById("btnLogin").disabled = true;
+        document.getElementById("btnStart").disabled = false;
+    }
+
+    // Chức năng Bắt đầu làm bài
+    function lamBai() {
+        document.getElementById("btnStart").disabled = true;
+        document.getElementById("quizArea").style.display = "block";
+        document.getElementById("controlsBottom").style.display = "flex";
+        
+        khoiTaoGiaoDienCauHoi();
+        
+        // Bắt đầu đếm ngược
+        thoiGianConLai = 420;
+        document.getElementById("lblTimer").innerText = formatTime(thoiGianConLai);
+        
+        timerInterval = setInterval(() => {
+            thoiGianConLai--;
+            document.getElementById("lblTimer").innerText = formatTime(thoiGianConLai);
+            
+            if (thoiGianConLai <= 0) {
+                clearInterval(timerInterval);
+                alert("Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài.");
+                nopBai();
+            }
+        }, 1000);
+    }
+
+    // Chức năng Nộp bài và tính điểm
+    function nopBai() {
+        if (hasSubmitted) {
+            alert("Bạn đã nộp bài rồi!");
+            return;
+        }
+
+        // Dừng thời gian
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        let totalCount = nganHangCauHoi.length;
+
+        // Tính điểm
+        for (let i = 0; i < totalCount; i++) {
+            const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+            if (selectedOption) {
+                const selectedValue = parseInt(selectedOption.value);
+                if (selectedValue === nganHangCauHoi[i].dapAnDung) {
+                    correctCount++;
+                }
+            }
+        }
+
+        // Điểm = (Số câu đúng * 10) / Tổng số câu (Làm tròn 1 chữ số thập phân)
+        const score = ((correctCount * 10) / totalCount).toFixed(1);
+        
+        // Hiển thị điểm
+        document.getElementById("lblDiem").innerText = score;
+        
+        // Khóa nút Nộp bài
+        document.getElementById("btnSubmit").disabled = true;
+        
+        // Vô hiệu hóa việc chọn lại đáp án
+        const allRadios = document.querySelectorAll('input[type="radio"]');
+        allRadios.forEach(radio => radio.disabled = true);
+
+        // Đánh dấu đã nộp
+        hasSubmitted = true;
+
+        // GỌI FETCH GỬI GOOGLE SHEET
+        guiDuLieuLenSheet(score, correctCount, totalCount);
+    }
+
+    // Gửi dữ liệu bằng fetch (no-cors)
+    function guiDuLieuLenSheet(diem, soDung, tongSoCau) {
+        if (!WEB_APP_URL || WEB_APP_URL === "DÁN_LINK_WEB_APP_EXEC_VÀO_ĐÂY") {
+            console.warn("Chưa cấu hình WEB_APP_URL. Dữ liệu không được gửi.");
+            return;
+        }
+
+        const dataPayload = {
+            hoTen: document.getElementById("txtHoTen").value.trim(),
+            lop: document.getElementById("txtLop").value.trim(),
+            diem: parseFloat(diem),
+            soDung: soDung,
+            tongSoCau: tongSoCau
+        };
+
+        fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dataPayload)
+        }).then(() => {
+            console.log("Đã gửi lệnh lưu điểm (no-cors mode).");
+        }).catch(error => {
+            console.error("Lỗi khi gửi dữ liệu:", error);
+        });
+    }
+
+    // Chức năng Làm lại bài
+    function lamLaiBai() {
+        if (isReviewMode) {
+            alert("Bạn đã xem đáp án, không được làm lại bài!");
+            return;
+        }
+
+        if (confirm("Bạn có chắc chắn muốn làm lại từ đầu không?")) {
+            // Reset state
+            hasSubmitted = false;
+            clearInterval(timerInterval);
+            
+            // Reset UI
+            document.getElementById("lblDiem").innerText = "";
+            document.getElementById("btnSubmit").disabled = false;
+            document.getElementById("quizForm").reset();
+            
+            // Mở khóa lại các radio
+            const allRadios = document.querySelectorAll('input[type="radio"]');
+            allRadios.forEach(radio => radio.disabled = false);
+
+            // Chạy lại thời gian
+            thoiGianConLai = 420;
+            document.getElementById("lblTimer").innerText = formatTime(thoiGianConLai);
+            timerInterval = setInterval(() => {
+                thoiGianConLai--;
+                document.getElementById("lblTimer").innerText = formatTime(thoiGianConLai);
+                if (thoiGianConLai <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài.");
+                    nopBai();
+                }
+            }, 1000);
+        }
+    }
+
+    // Chức năng Hiện đáp án
+    function hienDapAn() {
+        if (!hasSubmitted) {
+            alert("Vui lòng Nộp bài trước khi xem đáp án!");
+            return;
+        }
+
+        isReviewMode = true;
+        document.getElementById("btnReset").disabled = true; // Không cho làm lại
+        document.getElementById("btnShow").disabled = true;  // Khóa nút hiện đáp án
+
+        // Tô màu đáp án
+        for (let i = 0; i < nganHangCauHoi.length; i++) {
+            const dapAnDung = nganHangCauHoi[i].dapAnDung;
+            const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+            
+            // Highlight đáp án đúng
+            const labelDung = document.getElementById(`label-q${i}-o${dapAnDung}`);
+            if(labelDung) labelDung.classList.add("correct");
+
+            // Nếu người dùng chọn sai, gạch ngang đáp án đó
+            if (selectedOption) {
+                const selectedValue = parseInt(selectedOption.value);
+                if (selectedValue !== dapAnDung) {
+                    const labelSai = document.getElementById(`label-q${i}-o${selectedValue}`);
+                    if(labelSai) labelSai.classList.add("incorrect");
+                }
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
